@@ -162,6 +162,15 @@ button{-webkit-appearance:none;appearance:none}
 .slider.done .knob{animation:none;transition:transform .25s ease-out}
 .slider.done .stext{opacity:0;transition:opacity .2s}
 @keyframes knobHint{0%,70%,100%{transform:translateX(0)}78%{transform:translateX(16px)}86%{transform:translateX(0)}92%{transform:translateX(7px)}}
+/* iPhone: the seal's last tap lands on SoundCloud's own (hidden) play button, so the song is allowed to start */
+.slider.tapme .stext{opacity:1!important;padding-left:22px;padding-right:72px;transition:opacity .3s}
+.slider.tapme .knob{animation:sealPulse 1.6s infinite ease-in-out}
+@keyframes sealPulse{0%,100%{box-shadow:inset 0 0 0 3px rgba(0,0,0,.14),inset 0 2px 3px rgba(255,255,255,.28),0 4px 12px rgba(0,0,0,.55),0 0 0 3px #9d1f18}
+  50%{box-shadow:inset 0 0 0 3px rgba(0,0,0,.14),inset 0 2px 3px rgba(255,255,255,.28),0 4px 12px rgba(0,0,0,.55),0 0 0 3px #9d1f18,0 0 22px 8px rgba(234,90,80,.55)}}
+body.sealtap .nowplaying{left:calc(var(--kx) - 10px);top:calc(var(--ky) - 10px);bottom:auto;padding:0;gap:0;border:0;background:none;box-shadow:none;
+  -webkit-backdrop-filter:none;backdrop-filter:none;opacity:1;visibility:visible;transform:none;transition:none}
+body.sealtap .nowplaying .scbtn{margin:0;transform:scale(2.9);opacity:.011}
+body.sealtap .nowplaying .np-text,body.sealtap .nowplaying .sclogo{display:none}
 .cover .hint{margin-top:24px;font:italic 500 15px "Cormorant Garamond",Georgia,serif;color:#9a9db6;letter-spacing:.02em;animation:rise 1s 2.1s both}
 /* ---------- meadow (second page) ---------- */
 .meadow{position:fixed;inset:0;z-index:75;overflow:hidden;visibility:hidden;pointer-events:none;
@@ -207,6 +216,25 @@ button{-webkit-appearance:none;appearance:none}
   box-shadow:0 10px 30px rgba(0,0,0,.5),0 0 22px rgba(233,184,90,.18);opacity:0;visibility:hidden;transition:opacity 1s,visibility 0s 1s}
 .meadow.on.ready:not(.leaving) .go{opacity:1;visibility:visible;transition:opacity 1s}
 .meadow .go i{font-style:normal;color:#e9b85a;margin-left:4px}
+/* ---------- our song: a SoundCloud "now playing" bar along the bottom ---------- */
+.nowplaying{position:fixed;z-index:90;left:12px;bottom:calc(12px + env(safe-area-inset-bottom));
+  display:flex;align-items:center;gap:6px;padding:5px 8px 5px 10px;border-radius:999px;
+  background:rgba(12,12,22,.72);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);
+  border:1px solid rgba(233,184,90,.4);box-shadow:0 6px 18px rgba(0,0,0,.45);
+  opacity:0;visibility:hidden;transform:translateY(12px);transition:opacity 1s,transform 1s,visibility 0s 1s}
+.nowplaying.on{opacity:1;visibility:visible;transform:none;transition:opacity 1s,transform 1s}
+/* only SoundCloud's own play button shows (it has to be her real tap), plus our words and the cloud */
+.nowplaying .scbtn{position:relative;flex:none;width:20px;height:20px;border-radius:50%;overflow:hidden;transform:scale(1.45);margin:0 6px 0 4px}
+.nowplaying .scbtn iframe{position:absolute;left:0;top:0;width:320px;height:20px;border:0;background:transparent}
+.nowplaying .np-text{font:italic 600 17px/1 "Cormorant Garamond",Georgia,serif;color:#f6e2b4;white-space:nowrap}
+.nowplaying .np-text .on{display:none}
+.nowplaying.playing .np-text .off{display:none}
+.nowplaying.playing .np-text .on{display:inline}
+.nowplaying .sclogo{display:grid;place-items:center;margin-left:4px;color:#ff7a3d;opacity:.9}
+.nowplaying .sclogo svg{width:26px;height:14px;display:block}
+/* make room for the bar */
+.meadow .go{bottom:calc(34px + env(safe-area-inset-bottom))}
+body.np-meadow .nowplaying{left:0;right:0;margin:0 auto;width:max-content;bottom:calc(108px + env(safe-area-inset-bottom));padding:9px 14px 9px 12px}
 @keyframes rise{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
 @keyframes fadeIn{from{opacity:0}}
 body.covered{overflow:hidden}
@@ -289,6 +317,19 @@ body.covered{overflow:hidden}
   background:radial-gradient(circle,rgba(255,196,110,.30),rgba(255,170,80,.10) 40%,transparent 66%);animation:pulse 2.4s infinite}
 @keyframes flick{to{transform:scaleY(.86) scaleX(1.05) rotate(2deg)}}
 @keyframes pulse{50%{opacity:.7}}
+
+/* our song's play/pause, sitting just under the ink bottle (shows once the song has played) */
+.songbtn{position:absolute;right:calc(6% + 15px);top:56px;z-index:12;width:40px;height:40px;padding:0;border-radius:50%;display:grid;place-items:center;cursor:pointer;
+  color:#f6e2b4;background:rgba(12,12,22,.55);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);
+  border:1px solid rgba(233,184,90,.55);box-shadow:0 4px 14px rgba(0,0,0,.5);
+  opacity:0;visibility:hidden;transform:scale(.8);transition:opacity .6s,transform .6s,visibility 0s .6s}
+.songbtn.show{opacity:1;visibility:visible;transform:none;transition:opacity .6s,transform .6s}
+.songbtn:active{transform:scale(.92)}
+.songbtn svg{grid-area:1/1;width:14px;height:14px}
+.songbtn .i-pause,.songbtn.playing .i-play{display:none}
+.songbtn.playing .i-pause{display:block}
+.songbtn.playing{animation:songGlow 2.4s infinite ease-in-out}
+@keyframes songGlow{50%{box-shadow:0 4px 14px rgba(0,0,0,.5),0 0 16px 3px rgba(233,184,90,.35)}}
 
 /* ---------- desk ---------- */
 .desk{position:relative;flex:1;padding:22px 18px calc(40px + env(safe-area-inset-bottom));
@@ -477,6 +518,16 @@ body.covered{overflow:hidden}
   <button class="go" id="goLetters">Your letters are waiting <i>›</i></button>
 </div>
 
+<div class="nowplaying" id="nowPlaying" aria-label="Our song">
+  <div class="scbtn"><iframe id="scPlayer" title="Best Part (cover) on SoundCloud" allow="autoplay; encrypted-media"
+    src="https://w.soundcloud.com/player/?url=https%3A%2F%2Fapi.soundcloud.com%2Ftracks%2F348556752&color=%23c8312f&auto_play=false&hide_related=true&show_comments=false&show_user=true&show_reposts=false&show_teaser=false&show_artwork=false&visual=false"></iframe></div>
+  <span class="np-text"><span class="off">tap to play</span><span class="on">♪ our song</span></span>
+  <a class="sclogo" href="https://soundcloud.com/bejanawaktu/best-part-daniel-caesar-ft-her-bejanawaktucover" target="_blank" rel="noopener" aria-label="Best Part (cover), on SoundCloud" title="Best Part (cover) · SoundCloud">
+    <svg viewBox="0 0 26 14" aria-hidden="true"><path fill="currentColor" d="M21.5 5.2a4.3 4.3 0 0 0-1.4.24A6.3 6.3 0 0 0 13.8 0c-.7 0-1.37.13-2 .36-.24.09-.3.18-.3.36v12.6c0 .19.15.35.34.37h9.66a4.25 4.25 0 0 0 0-8.5zM10.3 1.6c-.28 0-.5.23-.5.5v10.8c0 .27.22.5.5.5s.5-.23.5-.5V2.1c0-.27-.22-.5-.5-.5zm-2.2 2c-.28 0-.5.23-.5.5v8.8c0 .27.22.5.5.5s.5-.23.5-.5V4.1c0-.27-.22-.5-.5-.5zM5.9 5c-.28 0-.5.23-.5.5v7.4c0 .27.22.5.5.5s.5-.23.5-.5V5.5c0-.27-.22-.5-.5-.5zM3.7 6.4c-.28 0-.5.23-.5.5v6c0 .27.22.5.5.5s.5-.23.5-.5v-6c0-.27-.22-.5-.5-.5zM1.5 8c-.28 0-.5.23-.5.5v4.2c0 .27.22.5.5.5s.5-.23.5-.5V8.5c0-.27-.22-.5-.5-.5z"/></svg>
+  </a>
+</div>
+<script src="https://w.soundcloud.com/player/api.js" async></script>
+
 <div class="app">
   <header class="masthead"><span class="mstar" aria-hidden="true">✦</span><span>Letters after dark</span></header>
 
@@ -589,6 +640,10 @@ body.covered{overflow:hidden}
         <ellipse cx="28" cy="38.5" rx="8.5" ry="1.6" fill="#05091f"/>
       </svg>
     </div>
+    <button class="songbtn" id="songBtn" aria-label="Play or pause our song">
+      <svg class="i-play" viewBox="0 0 14 14" aria-hidden="true"><path d="M3.5 1.8v10.4L12 7z" fill="currentColor"/></svg>
+      <svg class="i-pause" viewBox="0 0 14 14" aria-hidden="true"><rect x="2.5" y="1.8" width="3.2" height="10.4" rx="1" fill="currentColor"/><rect x="8.3" y="1.8" width="3.2" height="10.4" rx="1" fill="currentColor"/></svg>
+    </button>
     <div class="title">
       <h1 id="herName"></h1>
       <p id="subtitle"></p>
@@ -807,6 +862,52 @@ body.covered{overflow:hidden}
     setTimeout(() => c.remove(), 1100);
   }
 
+
+  // ---------- our song ("Best Part" cover via SoundCloud's player) ----------
+  const SONG_START_MS = 5000;    // skip the first 5 seconds of the cover
+  let pausedAt = 0, sc = null, scReady = false, wantPlay = false, songPlaying = false, onPlayed = null, onSealTap = null;
+  // iPhones/iPads only let the song start from a tap on the player itself (?tapseal tries it elsewhere)
+  const IS_IOS = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1) || /[?&]tapseal\b/.test(location.search);
+  (function hookPlayer(){
+    if(!(window.SC && SC.Widget)) return setTimeout(hookPlayer, 300);
+    try{
+      sc = SC.Widget($("#scPlayer"));
+      sc.bind(SC.Widget.Events.READY, () => { scReady = true; if(wantPlay){ try{ sc.play(); }catch(_){} } });
+      // the first time she presses play, jump past the intro
+      let skipped = false;
+      sc.bind(SC.Widget.Events.PLAY, () => {
+        if(!skipped){ skipped = true; try{ sc.seekTo(SONG_START_MS); }catch(_){} }
+        if(onSealTap) onSealTap();
+      });
+      // count it as playing only once the song is really moving (a blocked start also fires PLAY)
+      sc.bind(SC.Widget.Events.PLAY_PROGRESS, e => {
+        if(!e || !(e.currentPosition > 300) || Date.now() - pausedAt < 1500) return;   // ignore late ticks just after she pauses
+        $("#nowPlaying").classList.add("playing");
+        $("#songBtn").classList.add("show","playing");
+        if(!songPlaying){ songPlaying = true; if(onPlayed) onPlayed(); }
+      });
+      const stopped = () => { $("#nowPlaying").classList.remove("playing"); $("#songBtn").classList.remove("playing"); songPlaying = false; };
+      sc.bind(SC.Widget.Events.PAUSE, stopped);
+      sc.bind(SC.Widget.Events.FINISH, stopped);
+    }catch(_){}
+  })();
+  // the little button under the ink bottle (after her first tap the iPhone lets the page pause and resume it)
+  // (it asks the player whether it's paused rather than waiting on its events, which don't always arrive)
+  $("#songBtn").onclick = () => {
+    if(!sc) return;
+    try{ sc.isPaused(paused => {
+      if(paused){ sc.play(); } else { pausedAt = Date.now(); sc.pause(); }
+      songPlaying = paused;
+      $("#songBtn").classList.toggle("playing", paused);
+      $("#nowPlaying").classList.toggle("playing", paused);
+    }); }catch(_){}
+  };
+  function startMusic(){
+    // try to start it with her swipe; if the phone blocks that, she taps play on the bar
+    wantPlay = true;
+    if(sc && scReady){ try{ sc.play(); }catch(_){} }
+  }
+
   /* second page: a field of flowers grows in the dark */
   function showMeadow(){
     const m = $("#meadow"), svg = $("#field"), NS = "http://www.w3.org/2000/svg";
@@ -856,17 +957,29 @@ body.covered{overflow:hidden}
     }
     m.classList.add("on");
     meadowTimers.push(setTimeout(() => m.classList.add("talk"), 3600));
-    meadowTimers.push(setTimeout(() => m.classList.add("ready"), 6000));
+    // the song player rises first; "Your letters are waiting" follows once she taps play
+    // (or after a little while, if she'd rather not)
+    // the bar only shows if the song isn't already playing (then it's her way to start it)
+    meadowTimers.push(setTimeout(() => { if(songPlaying) return; document.body.classList.add("np-meadow"); $("#nowPlaying").classList.add("on"); }, 5000));
+    const ready = () => { onPlayed = null; m.classList.add("ready"); };
+    const t0 = Date.now();
+    onPlayed = () => meadowTimers.push(setTimeout(ready, Math.max(1500, 6500 - (Date.now() - t0))));
+    meadowTimers.push(setTimeout(ready, songPlaying ? 6500 : 14000));
     $("#goLetters").onclick = () => {
       if(m.classList.contains("leaving")) return;
       m.classList.add("leaving");
       document.body.classList.remove("covered");
       // a history step, so the iPhone back swipe returns to the flowers
       try{ history.pushState({letters:true}, ""); }catch(_){}
+      onPlayed = null;
+      // the song bar fades away with the flowers; the music keeps going
+      $("#nowPlaying").classList.remove("on");
+      meadowTimers.push(setTimeout(() => document.body.classList.remove("np-meadow"), 1000));
       meadowTimers.push(setTimeout(() => { m.classList.remove("on","leaving","talk","ready"); settle(); }, 1100));
     };
   }
   let meadowTimers = [];
+
   const meadowShowing = () => $("#meadow").classList.contains("on");
   function backToFlowers(){
     if(meadowShowing() || document.body.classList.contains("covered")) return;
@@ -887,7 +1000,34 @@ body.covered{overflow:hidden}
       done = true; sl.classList.remove("dragging","spring"); sl.classList.add("done");
       paint(maxX());
       try{ navigator.vibrate && navigator.vibrate(18); }catch(_){}
+      if(IS_IOS && sc && scReady) return askForTap();
+      startMusic();   // right inside her swipe (enough for most browsers, not for iPhones)
       setTimeout(beginNow, 320);
+    };
+    // iPhone: one more tap on the seal. SoundCloud's play button sits invisibly on top of it,
+    // so that tap starts the song and breaks the seal together.
+    const askForTap = () => {
+      txt.innerHTML = "tap the seal <i>♥</i>"; txt.style.opacity = "";
+      sl.classList.add("tapme");
+      setTimeout(() => {
+        const r = knob.getBoundingClientRect();
+        document.body.style.setProperty("--kx", (r.left + r.width/2) + "px");
+        document.body.style.setProperty("--ky", (r.top + r.height/2) + "px");
+        document.body.classList.add("sealtap");
+        // a tap beside the seal still lets her in (just without the song); added late so the slide's own click doesn't count
+        sl.addEventListener("click", go);
+      }, 260);   // after the knob has settled at the end
+      let gone = false;
+      const go = () => {
+        if(gone) return; gone = true; onSealTap = null;
+        // hide the player at once (no fade), so it doesn't flash in the corner on the way to the flowers
+        const np = $("#nowPlaying"); np.style.transition = "none";
+        document.body.classList.remove("sealtap"); sl.classList.remove("tapme");
+        void np.offsetWidth; requestAnimationFrame(() => requestAnimationFrame(() => { np.style.transition = ""; }));
+        try{ navigator.vibrate && navigator.vibrate(18); }catch(_){}
+        beginNow();
+      };
+      onSealTap = go;
     };
     knob.addEventListener("pointerdown", e => {
       if(done) return;
